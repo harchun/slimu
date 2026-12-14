@@ -146,7 +146,7 @@ def patch_ui(html):
                         "${t('source')}${lang.startsWith('zh')?'：':': '}<a href=")
     # applyLang: logo name/href, rights, document title stays static per page
     html = html.replace("document.getElementById('q').placeholder=t('search');",
-        "document.getElementById('q').placeholder=t('search');const lg=document.getElementById('logo');if(lg){lg.href=LANG_PATHS[lang];lg.childNodes[0].textContent=SITE_NAME[lang]}const rt=document.getElementById('rights');if(rt)rt.textContent=RIGHTS[lang];")
+        "document.getElementById('q').placeholder=t('search');const lg=document.getElementById('logo');if(lg){lg.href=LANG_PATHS[lang];const li=lg.querySelector('img');if(li)li.alt=SITE_NAME[lang];else if(lg.childNodes[0])lg.childNodes[0].textContent=SITE_NAME[lang]}const rt=document.getElementById('rights');if(rt)rt.textContent=RIGHTS[lang];")
     # logo click -> home view reset
     html = html.replace("applyLang();\n/* Three.js",
         "const logoEl=document.getElementById('logo');if(logoEl)logoEl.addEventListener('click',e=>{e.preventDefault();cat='全部';query='';document.getElementById('q').value='';setView('home');renderCats();renderGrid();scrollTo({top:0,behavior:'smooth'})});\napplyLang();\n/* Three.js", 1)

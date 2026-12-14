@@ -25,3 +25,9 @@ AI 遊戲介紹站：每天蒐集新 AI 網頁遊戲，依類型分類、公開�
 - 根目錄首次造訪依瀏覽器語言（或已記住的選擇）自動導向對應路徑；手動切換語言跳到對應路徑並記住。搜尋引擎爬蟲不導向。
 - 每日同步產生流程：先更新根目錄 `index.html`（遊戲資料等），再執行 `python3 build_i18n.py` 重新產生五個語言子目錄頁與 `sitemap.xml`（含全部語言路徑），然後 snapshot-push 全部檔案（含 `en/`、`ja/`、`ko/`、`fr/`、`zh-cn/`、`build_i18n.py`）。
 - 遊戲介紹翻譯維持現況：介面翻譯完整，介紹未逐款翻譯者顯示原文。
+
+## 品牌圖（LOGO / icon / og 預覽圖）
+
+- `logo.png`（去背 LOGO）、`icon.png`（favicon）、`og.png`（1200×630 分享預覽圖，橫幅場景圖）由 GitHub Actions 從 `assets-src/*.b64` 解碼產生，因為 snapshot-push 只接受 UTF-8 文字檔、二進位圖片推不上去。
+- 每日 snapshot-push 的 manifest **不要**包含 `logo.png`、`icon.png`、`og.png`（二進位會讓整批被拒），但要包含 `assets-src/` 與 `.github/workflows/decode-assets.yml`。
+- 要換品牌圖：更新 `assets-src/` 裡的 base64 檔再 push，workflow 會自動解碼並 commit 新 PNG。
