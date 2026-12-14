@@ -35,3 +35,10 @@ AI 遊戲介紹站：每天蒐集新 AI 網頁遊戲，依類型分類、公開�
   - `assets-src/*.b64` 是三張 PNG 的 base64 原始素材；若日後由 repo 擁有者手動加入 `.github/workflows/decode-assets.yml`（本機 slimu-site 已備好該檔），Actions 會解碼出真正的 `logo.png` / `icon.png` / `og.png`。
 - 每日 snapshot-push 的 manifest **不要**包含 `logo.png`、`icon.png`、`og.png`（二進位會讓整批被拒），但要包含 `assets-src/` 與 `.github/workflows/decode-assets.yml`。
 - 要換品牌圖：重新產生 `logo.svg` / `favicon.svg` / `og.html` 內嵌的 base64，並同步更新 `assets-src/`，再 snapshot-push（manifest 含這三個檔與 assets-src，不含 PNG 本體與 workflow）。
+
+## SEO 內頁與合規頁（2026-12-15）
+
+- 精選 40 款完整遊戲內頁：`game/<slug>/index.html`，原創內容在 `reviews.json`，由 `build_pages.py` 產生（Title 公式、VideoGame JSON-LD、相關推薦）。其餘遊戲不產生內頁，避免薄弱頁面。
+- 合規頁：`about.html`、`privacy.html`、`disclaimer.html`、`contact.html`（繁中＋英文），`build_pages.py` 產生，頁尾連結。
+- 專欄共 8 篇（首頁 AI 遊戲開發觀察區塊）。
+- 每日流程順序：改 index.html → `python3 build_i18n.py` → `python3 build_pages.py`（重產內頁/合規頁/sitemap）→ snapshot-push。manifest 含 game/、四個合規頁、build_pages.py、reviews.json、game-slugs.json；不含 og.png 等二進位。
