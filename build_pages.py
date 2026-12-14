@@ -21,6 +21,18 @@ footer{margin-top:50px;color:#8aa6c4;font-size:14px}"""
 
 def esc(s): return html.escape(str(s or ""), quote=True)
 
+PLACEHOLDER_ALT = "封面待補（缺圖示意，非遊戲截圖）"
+def _fallback(title):
+    return "this.onerror=null;this.src='/placeholder.svg';this.alt='" + esc(title) + " " + PLACEHOLDER_ALT + "'"
+def cover_img(g, cls="cover"):
+    if g.get("img"):
+        return '<img class="%s" src="%s" alt="%s 遊戲畫面" loading="lazy" onerror="%s">' % (cls, esc(g["img"]), esc(g["title"]), _fallback(g["title"]))
+    return '<img class="%s" src="/placeholder.svg" alt="%s %s" title="%s" loading="lazy">' % (cls, esc(g["title"]), PLACEHOLDER_ALT, PLACEHOLDER_ALT)
+def rel_img(x):
+    if x.get("img"):
+        return '<img src="%s" alt="%s" loading="lazy" onerror="%s">' % (esc(x["img"]), esc(x["title"]), _fallback(x["title"]))
+    return '<img src="/placeholder.svg" alt="%s %s" title="%s" loading="lazy">' % (esc(x["title"]), PLACEHOLDER_ALT, PLACEHOLDER_ALT)
+
 def page(title, desc, body, canonical, jsonld=None, noindex=False, lang="zh-Hant-TW"):
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     robots = '<meta name="robots" content="noindex">' if noindex else ""
@@ -63,17 +75,17 @@ def main():
         r = reviews.get(g["id"])
         if not r: continue
         slug = r["slug"]; slug_of[g["id"]] = slug
-        related = [x for x in games if x["id"] != g["id"] and x["category"] == g["category"] and x.get("img")][:4]
+        related = [x for x in games if x["id"] != g["id"] and x["category"] == g["category"]][:4]
         rel_html = "".join(
-            f'<a href="/game/{reviews[x["id"]]["slug"]}/"><img src="{esc(x["img"])}" alt="{esc(x["title"])}" loading="lazy">{esc(x["title"])}</a>'
+            f'<a href="/game/{reviews[x["id"]]["slug"]}/">{rel_img(x)}{esc(x["title"])}</a>'
             if x["id"] in reviews else
-            f'<a href="/?game={x["id"]}"><img src="{esc(x["img"])}" alt="{esc(x["title"])}" loading="lazy">{esc(x["title"])}</a>'
+            f'<a href="/?game={x["id"]}">{rel_img(x)}{esc(x["title"])}</a>'
             for x in related)
         title = f"《{g['title']}》免費線上玩｜玩法介紹、操作攻略與玩家數據 - 史萊姆的洞穴"
         desc = f"{g['title']} 是{esc(g.get('category'))}網頁遊戲，支援{esc(g.get('language'))}，免下載即開即玩。查看完整操作說明、編輯實測心得與公開熱度數據。"
         body = f"""<h1>《{esc(g['title'])}》免費線上玩</h1>
 <p>{esc(g.get('tagline'))}</p>
-<img class="cover" src="{esc(g.get('img'))}" alt="{esc(g['title'])} 遊戲畫面">
+{cover_img(g)}
 <div><span class="tag">{esc(g.get('category'))}</span><span class="tag">{esc(g.get('language'))}</span>
 <span class="tag">{esc(g.get('platform'))}</span><span class="tag">{esc(g.get('priceNote') or '免費')}</span></div>
 <a class="play" href="{esc(g.get('playUrl'))}" target="_blank" rel="noopener noreferrer">立即開始遊玩</a>
