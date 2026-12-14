@@ -140,6 +140,34 @@ dialog{position:relative}
  .play{display:block;text-align:center;padding:14px}
  footer{font-size:13px;word-break:break-word}
 }
+
+/* true responsive fix 375/390 (2026-12-14) */
+html,body{max-width:100%;overflow-x:clip}
+.wrap,.hbar{width:100%;max-width:1280px}
+.hero{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hero>*,.grid>*,.panel,#feat,#featTabs,#rankList,.card{min-width:0;max-width:100%}
+img,canvas{max-width:100%}
+h1,h2,h3,p,.sub,.src,footer{overflow-wrap:break-word;word-break:normal}
+.feat-img,.card img.cover,.dlg img{width:100%;height:auto;display:block}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .wrap{padding:0 12px 36px}
+ .hbar{padding:10px 12px}
+ nav{width:100%;margin-left:0;display:flex;flex-wrap:wrap;gap:6px;overflow:visible}
+ nav button{flex:0 1 auto;padding:8px 10px}
+ nav select{flex:0 1 auto;min-width:0;max-width:118px;padding:8px 8px}
+ input[type=search]{order:5;flex:1 1 100%;width:100%;min-width:0;min-height:42px;padding:9px 16px}
+ .hero,.grid{grid-template-columns:minmax(0,1fr)}
+ .panel{padding:14px}
+ .feat-tabs{display:flex;flex-wrap:wrap;gap:6px}
+ .feat-tabs button{flex:1 1 132px;min-width:0;max-width:100%;overflow:hidden}
+ .feat-tabs img,.feat-tabs .ph{width:36px;height:24px;min-width:36px}
+ .play{display:inline-block;width:auto;max-width:100%;padding:12px 32px;text-align:center}
+ .cats{margin:0;padding:6px 0 12px;max-width:100%}
+ .rank-row{min-width:0}.rank-row .t{min-width:0}
+ dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
+}
 </style>
 </head>
 <body>
