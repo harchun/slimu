@@ -89,7 +89,7 @@ if(lang==='zh-Hant'&&!/bot|crawl|spider|slurp|bingpreview/i.test(navigator.userA
  const nav=(navigator.language||'').toLowerCase();
  const detected=nav.startsWith('ja')?'ja':nav.startsWith('ko')?'ko':nav.startsWith('fr')?'fr':nav.startsWith('en')?'en':(nav.includes('cn')||nav.includes('hans')||nav.startsWith('zh-cn')||nav.startsWith('zh-sg'))?'zh-Hans':'zh-Hant';
  const target=(q&&LANG_PATHS[q])?q:(saved&&LANG_PATHS[saved])?saved:detected;
- if(target!=='zh-Hant'){localStorage.setItem('slimu-lang',target);location.replace(LANG_PATHS[target]);}
+ if(target!=='zh-Hant'){localStorage.setItem('slimu-lang',target);location.replace(LANG_PATHS[target]+location.search);}
 }
 if(lang!=='zh-Hant')localStorage.setItem('slimu-lang',lang);"""
 
