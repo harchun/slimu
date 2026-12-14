@@ -42,3 +42,8 @@ AI 遊戲介紹站：每天蒐集新 AI 網頁遊戲，依類型分類、公開�
 - 合規頁：`about.html`、`privacy.html`、`disclaimer.html`、`contact.html`（繁中＋英文），`build_pages.py` 產生，頁尾連結。
 - 專欄共 8 篇（首頁 AI 遊戲開發觀察區塊）。
 - 每日流程順序：改 index.html → `python3 build_i18n.py` → `python3 build_pages.py`（重產內頁/合規頁/sitemap）→ snapshot-push。manifest 含 game/、四個合規頁、build_pages.py、reviews.json、game-slugs.json；不含 og.png 等二進位。
+
+## 搜尋引擎提交（IndexNow）
+
+- IndexNow key 檔：`50466a0c4baab19e32f7d1a18d9bf1a7.txt`（根目錄，內容即 key），提交至 https://api.indexnow.org/indexnow ，Bing/Yandex/Naver/Seznam 共用。每日新增遊戲後可重新 POST sitemap 全部 URL。
+- Google 無公開提交 API，靠 sitemap.xml + robots.txt；Search Console 需站長本人驗證後提交 sitemap。
