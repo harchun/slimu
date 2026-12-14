@@ -185,7 +185,7 @@ h1,h2,h3,p,.sub,.src,footer{overflow-wrap:break-word;word-break:normal}
 </select>
 </nav></div></header>
 <main class="wrap">
-<section class="hero">
+<section class="hero" id="hero">
 <div class="panel">
 <h1 data-i18n="h1">每天蒐集新 AI 網頁遊戲</h1>
 <p class="sub" data-i18n="sub">免下載、點開瀏覽器就能玩。依類型分類、公開數據排行榜、倖存者系列專區，收錄繁中、英文、日文、韓文等國際作品。</p>
@@ -199,7 +199,7 @@ h1,h2,h3,p,.sub,.src,footer{overflow-wrap:break-word;word-break:normal}
 <p class="src" data-i18n="rankNote" style="margin-top:10px">只列查得到的公開數據，附來源與查證日期；查不到標示數據未公開。</p>
 </aside>
 </section>
-<h2 data-i18n="browse">依類型瀏覽</h2>
+<h2 id="browse" data-i18n="browse">依類型瀏覽</h2>
 <div class="cats" id="cats"></div>
 <div class="grid" id="grid"></div>
 <p id="empty" class="sub" style="display:none" data-i18n="empty">找不到符合的遊戲。</p>
@@ -230,9 +230,10 @@ let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem(
 if(!I18N[lang])lang='zh-Hant';
 const t=k=>I18N[lang][k]||k;
 const CATS=["全部","倖存者系列","模擬經營","角色扮演","解謎推理","動作","競速","益智猜謎","休閒小品"];
-let cat="全部",query="",rankKey="plays",featId=(GAMES.find(g=>g.featured)||GAMES[0]).id;
+let cat="全部",query="",view="home",rankKey="plays",featId=(GAMES.find(g=>g.featured)||GAMES[0]).id;
 const fmt=n=>n>=10000?(n/10000).toFixed(n%10000?1:0).replace(/\.0$/,'')+' 萬':n.toLocaleString();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setView(v){view=v;document.getElementById('hero').style.display=v==='home'?'':'none';document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===(v==='home'?'home':'all')))}
 function cover(g,cls){return g.img?`<img class="${cls||'cover'}" src="${esc(g.img)}" alt="${esc(g.title)}" loading="lazy" onerror="this.outerHTML=ph(${g.id})">`:ph(g.id)}
 function ph(id){const g=GAMES.find(x=>x.id===id);return `<div class="cover-ph"><b>${esc(g.title)}</b><span>${esc(g.category)} · ${t('noImg')}</span></div>`}
 function metric(g){for(const k of['plays','likes','peakOnline','discussion'])if(g[k])return `<span class="chip hot">${t(k)} ${fmt(g[k])}</span>`;return `<span class="chip">${t('noData')}</span>`}
@@ -244,7 +245,7 @@ document.getElementById('rankTabs').innerHTML=keys.map(k=>`<button class="${k===
 const rows=GAMES.filter(g=>g[rankKey]).sort((a,b)=>b[rankKey]-a[rankKey]).slice(0,5);
 const max=rows.length?rows[0][rankKey]:1;
 document.getElementById('rankList').innerHTML=rows.map((g,i)=>`<div class="rank-row" onclick="openGame(${g.id})"><span class="rank-no">${i+1}</span>${g.img?`<img src="${esc(g.img)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=ph>'+'${esc(g.title.slice(0,6))}'+'</span>'">`:`<span class="ph">${esc(g.title.slice(0,6))}</span>`}<span class="t">${esc(g.title)}<span class="bar"><i style="width:${Math.max(4,g[rankKey]/max*100)}%"></i></span></span><span class="v">${fmt(g[rankKey])}</span></div>`).join('')||`<p class="sub">${t('noData')}</p>`}
-function renderCats(){document.getElementById('cats').innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';renderCats();renderGrid()">${c==='全部'?t('allCat'):c==='倖存者系列'?t('survivor'):c} ${c==='全部'?GAMES.length:c==='倖存者系列'?GAMES.filter(g=>g.survivor).length:GAMES.filter(g=>g.category===c).length}</button>`).join('')}
+function renderCats(){document.getElementById('cats').innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" onclick="cat='${c}';setView('list');renderCats();renderGrid();document.getElementById('browse').scrollIntoView({behavior:'smooth'})">${c==='全部'?t('allCat'):c==='倖存者系列'?t('survivor'):c} ${c==='全部'?GAMES.length:c==='倖存者系列'?GAMES.filter(g=>g.survivor).length:GAMES.filter(g=>g.category===c).length}</button>`).join('')}
 function renderGrid(){const list=GAMES.filter(g=>(cat==='全部'||(cat==='倖存者系列'?g.survivor:g.category===cat))&&(!query||(g.title+g.tagline+g.category+(g.tags||[]).join(' ')).toLowerCase().includes(query)));
 document.getElementById('grid').innerHTML=list.map(g=>`<article class="card" onclick="openGame(${g.id})">${cover(g)}<div class="body"><h3>${esc(g.title)}</h3><p>${esc(g.tagline)}</p><div class="meta"><span class="chip">${esc(g.category)}</span>${g.survivor?`<span class="chip">${t('survivor')}</span>`:''}<span class="chip">${esc(g.language)}</span>${metric(g)}</div></div></article>`).join('');
 document.getElementById('empty').style.display=list.length?'none':'block';tilt()}
@@ -257,11 +258,11 @@ function applyLang(){document.documentElement.lang=lang==='zh-Hant'?'zh-Hant-TW'
 document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
 document.getElementById('q').placeholder=t('search');renderFeat();renderRank();renderCats();renderGrid()}
 document.getElementById('lang').onchange=e=>{lang=e.target.value;localStorage.setItem('slimu-lang',lang);applyLang()};
-document.getElementById('q').oninput=e=>{query=e.target.value.trim().toLowerCase();renderGrid()};
-document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-nav]').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-if(b.dataset.nav==='rank')document.getElementById('rankList').scrollIntoView({behavior:'smooth'});
-else if(b.dataset.nav==='all'){cat='全部';renderCats();renderGrid();document.getElementById('grid').scrollIntoView({behavior:'smooth'})}
-else scrollTo({top:0,behavior:'smooth'})});
+document.getElementById('q').oninput=e=>{query=e.target.value.trim().toLowerCase();setView(query?'list':(cat==='全部'?'home':'list'));renderGrid()};
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+if(b.dataset.nav==='rank'){setView('home');document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav==='rank'));document.getElementById('rankList').scrollIntoView({behavior:'smooth'})}
+else if(b.dataset.nav==='all'){cat='全部';setView('list');renderCats();renderGrid();document.getElementById('browse').scrollIntoView({behavior:'smooth'})}
+else{cat='全部';query='';document.getElementById('q').value='';setView('home');renderCats();renderGrid();scrollTo({top:0,behavior:'smooth'})}});
 function tilt(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<700)return;
 document.querySelectorAll('.card').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(800px) rotateY(${x*8}deg) rotateX(${-y*8}deg) translateY(-3px)`};c.onmouseleave=()=>c.style.transform=''})}
 applyLang();
