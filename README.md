@@ -28,6 +28,10 @@ AI 遊戲介紹站：每天蒐集新 AI 網頁遊戲，依類型分類、公開�
 
 ## 品牌圖（LOGO / icon / og 預覽圖）
 
-- `logo.png`（去背 LOGO）、`icon.png`（favicon）、`og.png`（1200×630 分享預覽圖，橫幅場景圖）由 GitHub Actions 從 `assets-src/*.b64` 解碼產生，因為 snapshot-push 只接受 UTF-8 文字檔、二進位圖片推不上去。
+- snapshot-push 只接受 UTF-8 文字檔、二進位圖片推不上去，Muse GitHub App 也沒有 workflows 權限（推 `.github/workflows/` 回 403），所以目前實際上站方式：
+  - LOGO：`logo.svg`（內嵌去背 LOGO PNG 的 base64），header `<img src="/logo.svg">`
+  - favicon：`favicon.svg`（內嵌圖示 PNG 的 base64）
+  - 分享預覽圖：`og.html`（全畫面橫幅圖）+ Microlink 截圖服務產生 1200×630 PNG，og:image / twitter:image 指向該截圖網址
+  - `assets-src/*.b64` 是三張 PNG 的 base64 原始素材；若日後由 repo 擁有者手動加入 `.github/workflows/decode-assets.yml`（本機 slimu-site 已備好該檔），Actions 會解碼出真正的 `logo.png` / `icon.png` / `og.png`，屆時再把引用改回 PNG。
 - 每日 snapshot-push 的 manifest **不要**包含 `logo.png`、`icon.png`、`og.png`（二進位會讓整批被拒），但要包含 `assets-src/` 與 `.github/workflows/decode-assets.yml`。
-- 要換品牌圖：更新 `assets-src/` 裡的 base64 檔再 push，workflow 會自動解碼並 commit 新 PNG。
+- 要換品牌圖：重新產生 `logo.svg` / `favicon.svg` / `og.html` 內嵌的 base64，並同步更新 `assets-src/`，再 snapshot-push（manifest 含這三個檔與 assets-src，不含 PNG 本體與 workflow）。
