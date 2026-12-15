@@ -240,6 +240,12 @@ h1,h2,h3,p,.sub,.src,footer{overflow-wrap:break-word;word-break:normal}
 .feat-tabs button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .feat-tabs img,.feat-tabs .ph{width:100%;height:auto;min-width:0;aspect-ratio:16/10;object-fit:cover;border-radius:5px}
 @media(max-width:640px){.feat-tabs{grid-template-columns:repeat(4,1fr)}.feat-overlay h2{font-size:21px}.feat-overlay p{font-size:13px}}
+.hero{align-items:stretch}
+.hero>.panel{display:flex;flex-direction:column}
+#rankList{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+#rankList .rank-row{flex:1}
+@media(max-width:900px){#rankList{flex:none}#rankList .rank-row{flex:none}}
+
 </style>
 </head>
 <body>
@@ -417,12 +423,12 @@ function ph(id,cls){const g=GAMES.find(x=>x.id===id);const feat=cls==='feat-img'
 function metric(g){for(const k of['plays','likes','peakOnline','discussion'])if(g[k])return `<span class="chip hot">${t(k)} ${fmt(g[k])}</span>`;return `<span class="chip">${t('noData')}</span>`}
 const FEAT_NAV={'zh-Hant':['上一款焦點遊戲','下一款焦點遊戲'],'zh-Hans':['上一款焦点游戏','下一款焦点游戏'],en:['Previous featured game','Next featured game'],ja:['前の注目ゲーム','次の注目ゲーム'],ko:['이전 추천 게임','다음 추천 게임'],fr:['Jeu à la une précédent','Jeu à la une suivant']};
 let featTimer=null;
-function featList(){return GAMES.filter(x=>x.featured)}
+function featList(){return GAMES.filter(x=>x.featured).slice(0,7)}
 function featGo(dir){const list=featList();if(!list.length)return;let i=list.findIndex(x=>x.id===featId);if(i<0)i=0;featId=list[(i+dir+list.length)%list.length].id;renderFeat()}
 function resetFeatTimer(){}
 function renderFeat(){const g=GAMES.find(x=>x.id===featId);
 const fn=FEAT_NAV[lang]||FEAT_NAV['zh-Hant'];const FB={'zh-Hant':'焦點遊戲','zh-Hans':'焦点游戏',en:'Featured',ja:'注目ゲーム',ko:'추천 게임',fr:'À la une'};const chev=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;document.getElementById('feat').innerHTML=`<div class="feat-media" onclick="openGame(${g.id})">${cover(g,'feat-img')}<span class="feat-cat">${esc(catLabel(g.category))}</span><div class="feat-overlay"><h2>${esc(g.title)}</h2><p>${esc(g.tagline)}</p></div></div><div class="feat-info"><span class="feat-badge">${FB[lang]||FB['zh-Hant']}</span>${metric(g)}${g.author?`<span class="feat-author">${esc(g.author)}</span>`:''}<span class="feat-arrows"><button type="button" class="feat-nav" aria-label="${fn[0]}" title="${fn[0]}" onclick="featGo(-1)">${chev('m15 18-6-6 6-6')}</button><button type="button" class="feat-nav" aria-label="${fn[1]}" title="${fn[1]}" onclick="featGo(1)">${chev('m9 18 6-6-6-6')}</button></span></div>`;
-document.getElementById('featTabs').innerHTML=GAMES.filter(x=>x.featured).map(x=>`<button class="${x.id===featId?'on':''}" onclick="featId=${x.id};renderFeat()">${x.img?`<img src="${esc(thumb(x.img,160,65))}" data-orig="${esc(x.img)}" alt="" width="160" height="100" loading="lazy" decoding="async" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig;this.removeAttribute('data-orig')}else this.outerHTML='<img class=ph src=/placeholder.svg alt=&quot;'+t('noImg')+'&quot; width=44 height=28 loading=lazy decoding=async>'">`:`<img class="ph" src="/placeholder.svg" alt="${esc(x.title)} ${t('noImg')}" width="160" height="100" loading="lazy" decoding="async">`}<span>${esc(x.title)}</span></button>`).join('')}
+document.getElementById('featTabs').innerHTML=featList().map(x=>`<button class="${x.id===featId?'on':''}" onclick="featId=${x.id};renderFeat()">${x.img?`<img src="${esc(thumb(x.img,160,65))}" data-orig="${esc(x.img)}" alt="" width="160" height="100" loading="lazy" decoding="async" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.src=this.dataset.orig;this.removeAttribute('data-orig')}else this.outerHTML='<img class=ph src=/placeholder.svg alt=&quot;'+t('noImg')+'&quot; width=44 height=28 loading=lazy decoding=async>'">`:`<img class="ph" src="/placeholder.svg" alt="${esc(x.title)} ${t('noImg')}" width="160" height="100" loading="lazy" decoding="async">`}<span>${esc(x.title)}</span></button>`).join('')}
 function renderRank(){const keys=['plays','likes','discussion','peakOnline','myRec'];
 document.getElementById('rankTabs').innerHTML=keys.map(k=>`<button class="${k===rankKey?'on':''}" onclick="rankKey='${k}';renderRank()">${t(k==='myRec'?'myRecRank':k)}</button>`).join('');const rn=document.getElementById('rankNote');if(rn)rn.textContent=rankKey==='myRec'?t('voteLocalNote'):t('rankNote');
 const rows=rankKey==='myRec'?voteIds.map(id=>GAMES.find(g=>g.id===id)).filter(Boolean).slice(0,5):GAMES.filter(g=>g[rankKey]).sort((a,b)=>b[rankKey]-a[rankKey]).slice(0,5);
