@@ -265,9 +265,9 @@ h1,h2,h3,p,.sub,.src,footer{overflow-wrap:break-word;word-break:normal}
 }
 @media(max-width:360px){.logo img{width:143px;height:36px}}
 /* anchor scroll offset under sticky header (2026-12-19): header 77px desktop / ~129px wrapped / 65px mobile */
-#browse,#rankList{scroll-margin-top:88px}
-@media(max-width:1150px) and (min-width:641px){#browse,#rankList{scroll-margin-top:140px}}
-@media(max-width:640px){#browse,#rankList{scroll-margin-top:76px}}
+#browse,#rankTitle,#submit,#columns{scroll-margin-top:88px}
+@media(max-width:1150px) and (min-width:641px){#browse,#rankTitle,#submit,#columns{scroll-margin-top:140px}}
+@media(max-width:640px){#browse,#rankTitle,#submit,#columns{scroll-margin-top:76px}}
 
 </style>
 </head>
@@ -299,7 +299,7 @@ h1,h2,h3,p,.sub,.src,footer{overflow-wrap:break-word;word-break:normal}
 <div class="feat-tabs" id="featTabs"></div></div>
 </div>
 <aside class="panel">
-<h2 style="margin-top:0" data-i18n="rank">排行榜</h2>
+<h2 id="rankTitle" style="margin-top:0" data-i18n="rank">排行榜</h2>
 <div class="rank-tabs" id="rankTabs"></div>
 <div id="rankList"></div>
 <p class="src" id="rankNote" data-i18n="rankNote" style="margin-top:10px">只列查得到的公開數據，附來源與查證日期；查不到標示數據未公開。</p>
@@ -494,7 +494,7 @@ if(new URLSearchParams(location.search).get('nav')==='open'){headerEl.classList.
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
 closeNav();
 if(['favorites','recent','recommended'].includes(b.dataset.nav)){personal=b.dataset.nav;setView('list');renderGrid();document.getElementById('browse').scrollIntoView({behavior:'smooth'})}
-else if(b.dataset.nav==='rank'){personal='';setView('home');document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav==='rank'));document.getElementById('rankList').scrollIntoView({behavior:'smooth'})}
+else if(b.dataset.nav==='rank'){personal='';setView('home');document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav==='rank'));document.getElementById('rankTitle').scrollIntoView({behavior:'smooth'})}
 else if(b.dataset.nav==='latest'){personal='';cat='全部';langCat='all';modelCat='all';query='';document.getElementById('q').value='';setView('latest');renderCats();renderLangCats();renderModelCats();renderGrid();document.getElementById('browse').scrollIntoView({behavior:'smooth'})}
 else if(b.dataset.nav==='all'){personal='';cat='全部';setView('list');renderCats();renderLangCats();renderModelCats();renderGrid();document.getElementById('browse').scrollIntoView({behavior:'smooth'})}
 else{personal='';cat='全部';langCat='all';modelCat='all';query='';document.getElementById('q').value='';setView('home');renderCats();renderLangCats();renderModelCats();renderGrid();scrollTo({top:0,behavior:'smooth'})}});
