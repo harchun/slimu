@@ -264,6 +264,10 @@ h1,h2,h3,p,.sub,.src,footer{overflow-wrap:break-word;word-break:normal}
  header.nav-open nav select{display:block;order:5;flex:1 1 100%;width:100%;max-width:none;min-height:44px;padding:10px 16px;border-radius:12px;font-size:15px}
 }
 @media(max-width:360px){.logo img{width:143px;height:36px}}
+/* anchor scroll offset under sticky header (2026-12-19): header 77px desktop / ~129px wrapped / 65px mobile */
+#browse,#rankList{scroll-margin-top:88px}
+@media(max-width:1150px) and (min-width:641px){#browse,#rankList{scroll-margin-top:140px}}
+@media(max-width:640px){#browse,#rankList{scroll-margin-top:76px}}
 
 </style>
 </head>
