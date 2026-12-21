@@ -42,7 +42,7 @@ def page(title, desc, body, canonical, jsonld=None, noindex=False, lang="zh-Hant
 <link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{SITE}/og.png"><link rel="icon" href="/favicon.svg">{ld}
+<meta property="og:image" content="{SITE}/og.png"><link rel="icon" href="/favicon.svg"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6960658220806277" crossorigin="anonymous"></script>{ld}
 <style>{CSS}</style></head><body><div class="wrap">
 <header><a href="/"><img src="/logo.svg" alt="史萊姆的洞穴" style="height:44px"></a></header>
 {body}
@@ -117,7 +117,7 @@ def main():
  "privacy.html": ("隱私權政策 - 史萊姆的洞穴", """<h1>隱私權政策</h1>
 <p>本站為靜態網站，不要求註冊會員，不收集姓名、信箱等個人資料。</p>
 <h2>Cookie 與 localStorage</h2><p>本站使用瀏覽器 localStorage 保存你的收藏、最近玩過、推薦清單與語言偏好，這些資料只存在你的裝置上，不會上傳到本站伺服器；清除瀏覽器資料即可刪除。</p>
-<h2>第三方服務</h2><p>本站可能使用 Google AdSense 顯示廣告，Google 及其合作夥伴可能使用 Cookie 依你的瀏覽紀錄投放廣告，你可至 Google 廣告設定停用個人化廣告。本站可能使用 Google Analytics 收集匿名流量數據（頁面瀏覽、裝置類型等），不識別個人身分。</p>
+<h2>第三方服務</h2><p>本站可能使用 Google AdSense 顯示廣告，Google 及其合作夥伴可能使用 Cookie 依你的瀏覽紀錄投放廣告，你可至 <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">Google 廣告設定</a> 停用個人化廣告，或至 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a> 停用第三方供應商的 Cookie；Google 如何使用資料請見 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google 合作夥伴網站政策</a>。本站可能使用 Google Analytics 收集匿名流量數據（頁面瀏覽、裝置類型等），不識別個人身分。</p>
 <h2>外部連結</h2><p>本站連結至各遊戲作者網站，該等網站的隱私作法與本站無關，請自行查閱。</p>
 <h2>Privacy Policy</h2><p>We do not require accounts or collect personal data. Favorites, recent plays and language preferences are stored in your browser's localStorage only. We may use Google AdSense (which may use cookies for ad personalization) and Google Analytics for anonymous traffic statistics.</p>"""),
  "disclaimer.html": ("免責聲明與版權聲明 - 史萊姆的洞穴", """<h1>免責聲明與版權聲明</h1>
