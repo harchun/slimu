@@ -34,6 +34,8 @@ def rel_img(x):
     return '<img src="/placeholder.svg" alt="%s %s" title="%s" loading="lazy">' % (esc(x["title"]), PLACEHOLDER_ALT, PLACEHOLDER_ALT)
 
 def page(title, desc, body, canonical, jsonld=None, noindex=False, lang="zh-Hant-TW"):
+    if isinstance(jsonld, list):
+        jsonld = {"@context": "https://schema.org", "@graph": jsonld}
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     robots = '<meta name="robots" content="noindex">' if noindex else ""
     return f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8">
@@ -82,7 +84,9 @@ def main():
             f'<a href="/?game={x["id"]}">{rel_img(x)}{esc(x["title"])}</a>'
             for x in related)
         title = f"《{g['title']}》免費線上玩｜玩法介紹、操作攻略與玩家數據 - 史萊姆的洞穴"
-        desc = f"{g['title']} 是{esc(g.get('category'))}網頁遊戲，支援{esc(g.get('language'))}，免下載即開即玩。查看完整操作說明、編輯實測心得與公開熱度數據。"
+        desc = (f"{g['title']}：{g.get('tagline') or ''} "
+                f"{g.get('category')}網頁遊戲，支援{g.get('language')}，免下載即開即玩，"
+                f"查看玩法攻略、編輯實測點評與公開數據。")[:160]
         body = f"""<h1>《{esc(g['title'])}》免費線上玩</h1>
 <p>{esc(g.get('tagline'))}</p>
 {cover_img(g)}
@@ -98,11 +102,22 @@ def main():
 <h2>玩家數據</h2>{metrics_html(g)}
 <h2>相關推薦</h2><div class="rel">{rel_html}</div>
 <p><a href="/">← 回史萊姆的洞穴首頁看更多 AI 遊戲</a></p>"""
-        ld = {"@context":"https://schema.org","@type":"VideoGame","name":g["title"],
+        vg = {"@type":"VideoGame","name":g["title"],
               "genre":g.get("category"),"gamePlatform":"Web Browser","inLanguage":g.get("language"),
               "author":{"@type":"Person","name":g.get("author")},
               "offers":{"@type":"Offer","price":"0","priceCurrency":"TWD"},
               "url":f"{SITE}/game/{slug}/","image":g.get("img")}
+        review = {"@type":"Review","itemReviewed":{"@type":"VideoGame","name":g["title"],"url":f"{SITE}/game/{slug}/"},
+              "author":{"@type":"Person","name":"熊半仙"},
+              "reviewBody":r["editorReview"],
+              "positiveNotes":{"@type":"ItemList","itemListElement":r["pros"]},
+              "negativeNotes":{"@type":"ItemList","itemListElement":r["cons"]}}
+        faq = {"@type":"FAQPage","mainEntity":[
+              {"@type":"Question","name":f"《{g['title']}》怎麼玩？",
+               "acceptedAnswer":{"@type":"Answer","text":r["gameplayGuide"]}},
+              {"@type":"Question","name":f"《{g['title']}》值得玩嗎？",
+               "acceptedAnswer":{"@type":"Answer","text":r["editorReview"]}}]}
+        ld = [vg, review, faq]
         d = os.path.join(ROOT, "game", slug); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(
             page(title, desc, body, f"{SITE}/game/{slug}/", ld))
@@ -135,11 +150,18 @@ def main():
     }
     for name, (t, b) in comp.items():
         open(os.path.join(ROOT, name), "w", encoding="utf-8").write(page(t, t, b, f"{SITE}/{name}"))
-    # sitemap
+    # sitemap (lastmod = build date; priority by page type)
+    import datetime
+    today = datetime.date.today().isoformat()
+    def _prio(u):
+        if u == f"{SITE}/": return "1.0"
+        if u in (f"{SITE}/zh-cn/", f"{SITE}/en/", f"{SITE}/ja/", f"{SITE}/ko/", f"{SITE}/fr/"): return "0.9"
+        if "/game/" in u: return "0.8"
+        return "0.5"
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        sm.append(f"<url><loc>{u}</loc><changefreq>daily</changefreq></url>")
+        sm.append(f"<url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq><priority>{_prio(u)}</priority></url>")
     sm.append("</urlset>")
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(sm))
     json.dump(slug_of, open(os.path.join(ROOT, "game-slugs.json"), "w"), ensure_ascii=False)

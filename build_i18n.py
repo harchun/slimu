@@ -224,8 +224,10 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(sub_meta(root_html, code))
+    import datetime
+    _today = datetime.date.today().isoformat()
     urls = "".join(
-        f"<url><loc>{BASE}{v['path']}</loc><changefreq>daily</changefreq>"
+        f"<url><loc>{BASE}{v['path']}</loc><lastmod>{_today}</lastmod><changefreq>daily</changefreq>"
         f"<priority>{'1.0' if v['path']=='/' else '0.9'}</priority></url>\n"
         for v in LANGS.values())
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
