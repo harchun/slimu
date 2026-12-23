@@ -87,6 +87,50 @@ def metrics_html(g):
     src = f"<p>數據來源：{esc(g.get('metricsSource'))}（查證日期 {esc(g.get('metricsAsOf'))}）</p>" if g.get("metricsSource") else ""
     return "<ul>" + "".join(rows) + "</ul>" + src
 
+def build_news(urls):
+    """Generate /news/ list page + /news/<slug>/ single pages from news.json."""
+    np = os.path.join(ROOT, "news.json")
+    if not os.path.exists(np):
+        return urls
+    news = json.load(open(np, encoding="utf-8"))
+    for n in news:
+        slug = n["slug"]
+        play = (f'<p><a class="play" href="{esc(n["playUrl"])}" target="_blank" rel="noopener noreferrer">'
+                f'立即開始遊玩</a></p>') if n.get("playUrl") else ""
+        body = f"""<h1>{esc(n['title'])}</h1>
+<p>作者：熊半仙 · {esc(n['date'])} · 來源：<a href="{esc(n['sourceUrl'])}" target="_blank" rel="noopener noreferrer">{esc(n['source'])}</a></p>
+<p>{esc(n['summary'])}</p>
+<h2>本站觀點</h2><p>{esc(n['slimuNote'])}</p>
+{play}
+<p><a href="/news/">← 回 AI 遊戲新聞列表</a></p>"""
+        ld = [{"@type": "NewsArticle", "headline": n["title"],
+               "datePublished": n["date"],
+               "author": {"@type": "Person", "name": "熊半仙"},
+               "mainEntityOfPage": f"{SITE}/news/{slug}/",
+               "articleBody": (n["summary"] + " " + n["slimuNote"])[:1000]}]
+        desc = (n["title"] + "。" + _strip_tags(n["summary"]))[:160]
+        d = os.path.join(ROOT, "news", slug); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(
+            page(n["title"] + " - 史萊姆的洞穴", desc, body, f"{SITE}/news/{slug}/", ld))
+        urls.append(f"{SITE}/news/{slug}/")
+    items = "".join(
+        f'<li><a href="/news/{esc(n["slug"])}/">{esc(n["title"])}</a>（{esc(n["date"])}）'
+        f' — {esc(n["summary"][:80])}…</li>' for n in news)
+    list_body = f"""<h1>AI 遊戲新聞</h1>
+<p>每天精選 3–5 則 AI 遊戲新聞，每則都有本站原創評論與查證，並標明來源與日期。只挑值得上站的事件，不轉貼整檔新聞稿。</p>
+<ul>{items}</ul>
+<p><a href="/">← 回史萊姆的洞穴首頁看更多 AI 遊戲</a></p>"""
+    list_ld = [{"@type": "ItemList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/news/{n['slug']}/",
+         "name": n["title"]} for i, n in enumerate(news)]}]
+    d = os.path.join(ROOT, "news"); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(
+        page("AI 遊戲新聞 - 史萊姆的洞穴",
+             "每天精選 3–5 則 AI 遊戲新聞，每則都有本站原創評論與查證，並標明來源與日期。",
+             list_body, f"{SITE}/news/", list_ld))
+    urls.append(f"{SITE}/news/")
+    return urls
+
 def main():
     s = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     games = json.loads(re.search(r"const GAMES\s*=\s*(\[.*?\]);", s, re.S).group(1))
@@ -208,6 +252,7 @@ def main():
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(
             page(a["title"] + " - 史萊姆的洞穴", a_desc, a_body, f"{SITE}/article/{a['slug']}/", [a_ld]))
         urls.append(f"{SITE}/article/{a['slug']}/")
+    urls = build_news(urls)
     # sitemap (lastmod = build date; priority by page type)
     import datetime
     today = datetime.date.today().isoformat()
@@ -216,6 +261,7 @@ def main():
         if u in (f"{SITE}/zh-cn/", f"{SITE}/en/", f"{SITE}/ja/", f"{SITE}/ko/", f"{SITE}/fr/"): return "0.9"
         if "/game/" in u: return "0.8"
         if "/article/" in u: return "0.7"
+        if "/news/" in u: return "0.7"
         return "0.5"
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
