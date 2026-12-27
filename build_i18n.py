@@ -215,6 +215,15 @@ def faq_title(code):
 def main():
     with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as f:
         root_html = patch_root(f.read())
+    # keep the root meta description count in sync with the catalogue:
+    # it is hand-written ("現收錄 N 款") and drifts after every listing
+    # batch unless a build step refreshes it. Other languages' descs
+    # carry no count, so only zh-Hant needs this.
+    _gm = re.search(r"const GAMES\s*=\s*(\[.*?\]);", root_html, re.S)
+    if _gm:
+        _n = len(json.loads(_gm.group(1)))
+        root_html = re.sub(r"(現收錄 )\d+( 款)", rf"\g<1>{_n}\g<2>",
+                           root_html, count=1)
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
         f.write(root_html)
     for code, v in LANGS.items():
